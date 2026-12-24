@@ -133,3 +133,6 @@ html[data-s1d] [data-s1dc] img{background:#fff;border-radius:12px;padding:5px;bo
 html[data-s1d] .s1-nb s{border-color:#ffab2e;background:linear-gradient(180deg,#2b323d,#12161c);box-shadow:0 0 18px -4px rgba(255,150,30,.6)}
 html[data-s1d] .s1-nb s em{color:#f3f5f8}
 @media(prefers-reduced-motion:reduce){.s1-nb s,.s1-nb s em,[data-s1ic]{transition:none!important}}
+
+/* the theme draws the cart picture twice on the product page */
+main button:has(svg,[role=img],img) [class*=sicon]::before,main button[class*=sicon]:has(svg,[role=img],img)::before,main [class*=sicon]:has(>svg,>[role=img],>img)::before{content:none!important}
