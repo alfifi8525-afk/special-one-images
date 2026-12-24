@@ -155,3 +155,15 @@ html[data-s1d] .s1-ct{--m:linear-gradient(180deg,#fff 22%,#ffc56b 92%)}
 @keyframes s1-cb{from{opacity:0;filter:blur(7px)}45%{opacity:1}to{filter:blur(0)}}
 @keyframes s1-cp{from{opacity:0;transform:translateY(.35em) scale(.4)}}
 @media(prefers-reduced-motion:reduce){.s1-ct *{transition:none!important;animation:none!important}}
+
+/* lighter: the helper moves for a few seconds after it appears, story cards keep one size on phones */
+.s1-off .s1-rw{will-change:auto}
+.s1-bd .who svg{filter:none}
+.s1-bd .hd,.s1-bd .wv,.s1-bd .ey,.s1-bd .pu{animation:none}
+.s1-bd.in .hd{animation:s1-hd 1.5s ease-in-out 2}
+.s1-bd.in .wv{animation:s1-wv .5s ease-in-out 6 alternate}
+.s1-bd.in .ey{animation:s1-ey 3.1s 1}
+.s1-bd.in .pu{animation:s1-pu 2.6s ease-in-out 1}
+.s1-bd.talk .mo{animation:s1-mo .19s steps(2) 12 alternate}
+@media(max-width:1023px){.s1-s{transform:none!important}}
+@media(prefers-reduced-motion:reduce){.s1-bd.in :is(.hd,.wv,.ey,.pu,.mo){animation:none!important}}
