@@ -1,0 +1,16 @@
+// @ts-nocheck
+import React,{useLayoutEffect,useRef} from 'react';import {AbsoluteFill,Img,staticFile} from 'remotion';import * as THREE from 'three';
+import {theme as T} from './theme';import {mv,lerp,useV} from './lib';
+const build=(cv,im)=>{const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(1080,1920,false);const s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1080/1920,.001,50);
+ const tx=(i,c)=>{const t=new THREE.Texture(i);if(c)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=16;t.needsUpdate=true;return t};
+ const g=new THREE.Group();s.add(g);g.add(new THREE.Mesh(new THREE.SphereGeometry(1,160,80),new THREE.MeshStandardMaterial({map:tx(im.earth,1),roughness:.85})));
+ const cl=new THREE.Mesh(new THREE.SphereGeometry(1.012,128,64),new THREE.MeshStandardMaterial({color:'#fff',alphaMap:tx(im.cl),transparent:true,opacity:.6,depthWrite:false}));g.add(cl);
+ const at=new THREE.Mesh(new THREE.SphereGeometry(1.16,96,48),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(T.colors.sky)}},vertexShader:'varying vec3 n;varying vec3 p;void main(){n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);p=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying vec3 n;varying vec3 p;void main(){float i=pow(clamp(-dot(n,p)*1.9,0.,1.),2.6);gl_FragColor=vec4(c*i*1.25,i);}'}));s.add(at);
+ s.add(new THREE.AmbientLight('#9fc0e6',.55));const d=new THREE.DirectionalLight('#fff3df',3.6);d.position.set(-2.4,1.7,3);s.add(d);
+ return(v)=>{const p=mv(v,-.35,2.05,T.ease.inOut),lat=lerp(12,24.6,mv(v,-.35,1.5,T.ease.out)),lon=lerp(12,46.2,mv(v,-.5,1.75,T.ease.out));
+  g.rotation.order='XYZ';g.rotation.y=-(lon+90)*Math.PI/180;g.rotation.x=lat*Math.PI/180;cl.rotation.y=v*.03;cl.material.opacity=.6*(1-mv(v,.6,.7));
+  const alt=Math.exp(lerp(Math.log(2.75),Math.log(.045),p));cam.position.z=1+alt;cam.lookAt(0,0,0);r.render(s,cam)}};
+export const Globe=({im})=>{const v=useV(),r=useRef(null),d=useRef(null);const on=v<1.54;useLayoutEffect(()=>{if(!on)return;if(!d.current)d.current=build(r.current,im);d.current(v)},[v]);
+ return <AbsoluteFill style={{opacity:on?1:0,background:T.colors.space}}><Img src={staticFile('re/sky.png')} style={{position:'absolute',height:1920,left:-900,opacity:.7,transform:`scale(${1.05+v*.05})`}}/><canvas ref={r} width={1080} height={1920} style={{position:'absolute'}}/></AbsoluteFill>};
+// cloud punch-through between orbit and the drone photo
+export const Clouds=()=>{const v=useV();if(v<.8||v>2.7)return null;return <AbsoluteFill>{[[540,900,0,0],[250,500,.08,60],[860,1300,.14,140],[300,1500,.2,220],[820,420,.24,300]].map(([x,y,d,r],i)=>{const p=mv(v,.85+d,1.35,T.ease.in),s=Math.exp(lerp(Math.log(.5),Math.log(7),p));const o=Math.min(1,mv(v,.85+d,.45))*(1-mv(v,1.75+d*.6,.55));return <Img key={i} src={staticFile('re/puff.png')} style={{position:'absolute',left:x-700,top:y-700,width:1400,opacity:o,transform:`scale(${s}) rotate(${r+v*14}deg)`}}/>})}<AbsoluteFill style={{background:'radial-gradient(circle at 50% 45%,#ffffff,#dfe9f2)',opacity:.96*mv(v,1.05,.42,T.ease.soft)*(1-mv(v,1.6,.65))}}/></AbsoluteFill>};
