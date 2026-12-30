@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1296,height:300}});
+await p.setContent(`<style>@font-face{font-family:D;src:url(data:font/woff2;base64,${require('fs').readFileSync('public/fonts/thmanyah-display-Black.woff2').toString('base64')})}body{margin:0;background:#b3121d;color:#fbf1de;font:186px/270px D;text-align:center;direction:rtl;white-space:nowrap}b{font-weight:inherit;font-feature-settings:'salt'}</style>صندوق <b>الفزعات</b>`);
+await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:'public/fz/plate.png'});await b.close()})()

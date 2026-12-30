@@ -1,0 +1,9 @@
+import React,{useEffect,useState} from 'react';
+import {AbsoluteFill,Composition,continueRender,delayRender,registerRoot,staticFile,useCurrentFrame} from 'remotion';
+import {theme as H} from './theme';import {DUR} from './time';import {Box} from './box';import {Bg,Hook,Qatta,Expenses,Left,Confetti,End,Tips,Prev,Sum} from './ui';
+const noise=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")`;
+const Finish=()=>{const f=useCurrentFrame();return <><AbsoluteFill style={{backgroundImage:noise,backgroundPosition:`${f*7%220}px ${f*13%220}px`,opacity:.035,mixBlendMode:'overlay'}}/></>};
+const Main:React.FC=()=>{const[im,set]=useState<any>(null);const[h]=useState(()=>delayRender('assets'));
+ useEffect(()=>{(async()=>{await Promise.all([[H.font,'sans','500','Medium'],[H.font,'sans','700','Bold'],[H.font,'sans','800','Black'],[H.title,'display','700','Bold'],[H.title,'display','800','Black']].map(async([fam,k,w,n])=>{const F=new FontFace(fam,`url(${staticFile(`fonts/thmanyah-${k}-${n}.woff2`)})`,{weight:w});await F.load();document.fonts.add(F)}));const load=(u:string)=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=staticFile(u)});const K=['n500f','n100f','n50f','n500b','n100b','n50b','c1','c2'];const L=await Promise.all(K.map(k=>load(`fz/${k}.jpg`)));set({plate:await load('fz/plate.png'),...Object.fromEntries(K.map((k,i)=>[k,L[i]]))});continueRender(h)})()},[]);
+ return <AbsoluteFill><Bg/>{im&&<><Box {...im}/><Hook/><Qatta/><Expenses/><Confetti/><Left/><Sum/><Prev/><Tips/><End/></>}<Finish/></AbsoluteFill>};
+registerRoot(()=><Composition id="M" component={Main} width={1080} height={1920} fps={30} durationInFrames={Math.round(DUR*30)}/>);
